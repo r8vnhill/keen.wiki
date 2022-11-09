@@ -62,67 +62,6 @@ val engine = engine(::count) {
 It's important to note that the ``CharChromosome`` will only generate alphanumeric characters, so
 if you want to use a different set of characters, you will need to create a custom ``Chromosome``.
 
-
-Here, we defined a new ``Genotype`` composed of boolean chromosomes, each with 24 genes, and a 
-trues-to-false ratio of 15% (i.e., 15% of the genes are true, and 85% are false).
-
-The next thing we need to do is to define the population size, which is the number of individuals in
-the population.
-The population size is defined by the ``populationSize`` property.
-
-```kotlin
-val engine = engine(::count) {
-    genotype = genotype { ... }
-    populationSize = 500
-}
-```
-
-Next, we can define the number of survivors, which is the number of individuals that will remain in
-the population after each generation. Then, we can define the survivor selector, which is the 
-strategy used to select the survivors from the population. The survivor selector is defined by the
-``survivorSelector`` property.
-
-```kotlin
-val engine = engine(::count) {
-    ...
-    survivors = (populationSize * 0.2).toInt()
-    survivorSelector = RouletteWheelSelector()
-}
-```
-
-Here, we defined the number of survivors to be 20% of the population size, and we defined the
-survivor selector to be the ``RouletteWheelSelector``, which is a simple survivor selector that
-selects the survivors assigning a probability to each individual proportional to its fitness.
-
-The next step is to define the alterers, which are the strategies used to alter the population in
-each generation. The alterers are defined by the ``alterers`` property.
-
-```kotlin
-val engine = engine(::count) {
-    ...
-    alterers = listOf(Mutator(0.55), SinglePointCrossover(0.06))
-}
-```
-
-Here, we defined two alterers: a ``Mutator`` and a ``SinglePointCrossover``. 
-The ``Mutator`` is a simple alterer that mutates the genes of the individuals in the population,
-and the ``SinglePointCrossover`` is an alterer that performs a single point crossover between the
-individuals in the population.
-
-Lastly, we need to tell the engine under which conditions the evolution process should stop. This is
-done by the ``limits`` property.
-
-```kotlin
-val engine = engine(::count) {
-    ...
-    limits = listOf(SteadyGenerations(20), GenerationCount(100))
-}
-```
-
-Here, we defined two limits: a ``SteadyGenerations`` limit, which stops the evolution process when
-the fitness of the population does not change for 20 generations, and a ``GenerationCount`` limit,
-which stops the evolution process after 100 generations.
-
 # Collecting the results
 
 Lastly, we can evolve the population and collect the results.
