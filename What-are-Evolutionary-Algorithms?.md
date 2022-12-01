@@ -17,6 +17,11 @@ of _Natural Selection_.
 EA is a _Stochastic_ algorithm, which means that it uses _Randomness_ to find a solution to a given
 optimization problem.
 
+The EA is composed of a _Population_ of _candidate solutions_ to the problem, usually called 
+_Individuals_, and a fitness function that determines the quality of the solutions.
+Evolution of the population then takes place after the repeated application of operators inspired by
+biological evolution, such as _Reproduction_, _Recombination_ and _Mutation_.
+
 # Genetic Algorithms
 
 The _Genetic Algorithm_ (GA) is a specific EA that uses _Genetic Operators_ to evolve the
@@ -166,3 +171,4 @@ Once the termination criterion is checked, the algorithm returns to the selectio
 
 1. Koza, John R. Genetic Programming. 1: On the Programming of Computers by Means of Natural
    Selection. Complex Adaptive Systems. Cambridge, Mass.: MIT Press, 1992.
+
