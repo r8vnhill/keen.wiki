@@ -1,6 +1,6 @@
 # Table of Contents
 1. Concepts
-    1. [Evolutionary Algorithms](Evolutionary-Algorithms.md)
+    1. [Evolutionary Algorithms](Evolutionary-Algorithms)
 2. Keen
     1. Examples
         1. [One Max (Ones Counting) Problem](One-Max-(Ones-Counting)-Problem.md)
