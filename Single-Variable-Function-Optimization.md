@@ -1,11 +1,11 @@
 Now we will try to solve a typical use case of evolutionary algorithms: function optimization.
 For this example, we will try to find the minimum of the function:
 
-![f(x) = ln(cos(sin(x)) + sin(cos(x)))](https://github.com/r8vnhill/keen/blob/master/doc/equation.png)
+![f(x) = ln(cos(sin(x)) + sin(cos(x)))](equation.png)
 
 If we plot this function from -2π to 2π, we get the following graph:
 
-<img height="300" src="https://github.com/r8vnhill/keen/blob/master/doc/function_opt.png" width="300" alt="Real function plot"/>
+<img height="300" src="function_opt.png" width="300" alt="Real function plot"/>
 
 Minimizing this function is not trivial, and it is a good example of a problem that can be solved 
 using evolutionary algorithms.
