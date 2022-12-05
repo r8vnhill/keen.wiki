@@ -15,8 +15,8 @@ We can define a reference to the fitness function using the ``::`` operator, whi
 "individual" of the population), and returns a ``Double`` value (the fitness of the genotype).
 
 ```kotlin
-fun count(genotype: Genotype<Boolean>): Double =
-    genotype.chromosomes[0].genes.count { it.dna }.toDouble()
+fun count(genotype: Genotype<Boolean>) = genotype.flatten().count { it }.toDouble()
+
 
 val engine = engine(::count, /*...*/) {
     // We will fill this block later      
@@ -175,21 +175,20 @@ This will print a result similar to the following:
 ## Full code
 
 ```kotlin
-fun count(genotype: Genotype<Boolean>): Double =
-    genotype.chromosomes[0].genes.count { it.dna }.toDouble()
+fun count(genotype: Genotype<Boolean>) = genotype.flatten().count { it }.toDouble()
 
 fun main() {
-    val engine = engine(::count, genotype {
-        chromosomes = listOf(BoolChromosome.Factory(20, 0.15))
-    }) {
-        populationSize = 500
-        selector = TournamentSelector(sampleSize = 2)
-        alterers = listOf(Mutator(probability = 0.55), SinglePointCrossover(probability = 0.06))
-        limits = listOf(GenerationCount(100), TargetFitness(20.0))
-        statistics = listOf(StatisticCollector())
-    }
-    engine.run()
-    println(engine.statistics[0])
+  val engine = engine(::count, genotype {
+    chromosomes = listOf(BoolChromosome.Factory(20, 0.15))
+  }) {
+    populationSize = 500
+    selector = TournamentSelector(sampleSize = 2)
+    alterers = listOf(Mutator(probability = 0.55), SinglePointCrossover(probability = 0.06))
+    limits = listOf(GenerationCount(100), TargetFitness(20.0))
+    statistics = listOf(StatisticCollector())
+  }
+  engine.run()
+  println(engine.statistics[0])
 }
 ```
 
