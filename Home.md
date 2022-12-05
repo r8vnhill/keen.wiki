@@ -4,7 +4,7 @@
 2. Keen
     1. Examples
         1. [One Max (Ones Counting) Problem](One-Max-(Ones-Counting)-Problem)
-        2. [Word Guessing Problem (`Char`)](Word-Guessing-Problem)
+        2. [Word Guessing Problem](Word-Guessing-Problem)
         3. [Prime Factorization Problem](Prime-Factorization-Problem)
         4. [Single Variable Function Optimization](Single-Variable-Function-Optimization)
         5. [Multi-Variable Function Optimization](Multi-Variable-Optimization)
