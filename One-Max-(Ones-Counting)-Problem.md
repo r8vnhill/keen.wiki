@@ -6,28 +6,54 @@ The following example shows how to solve the _One Max_ problem with _Keen_.
 # Setting up
 
 To solve the problem, we will be using the evolution ``Engine``; this is the central entity of the
-library. The ``Engine`` is responsible for the evolution process, and it is configured by the
-``engine`` function.
+library.
 
-The ``engine`` function receives a fitness function and a configuration block.
-We can define a reference to the fitness function using the ``::`` operator, which is called the
-"function reference" operator. The fitness function is a function that receives a ``Genotype`` (an
-"individual" of the population), and returns a ``Double`` value (the fitness of the genotype).
+## Fitness function
+
+The fitness function is a function that receives a ``Genotype`` (the genetic material of an 
+individual), and returns a ``Double`` value (the fitness of the genotype).
+
+The fitness function is defined as follows:
 
 ```kotlin
-fun count(genotype: Genotype<Boolean>) = genotype.flatten().count { it }.toDouble()
+fun count(genotype: Genotype<Boolean>) = 
+    genotype.flatten().count { it }.toDouble()
+```
 
+This function simply counts the number of ``true`` values in the genotype and returns it as a
+``Double`` value.
+A few things to note here:
 
-val engine = engine(::count, /*...*/) {
-    // We will fill this block later      
+- The ``flatten`` function is used to convert the genotype into a one-dimensional list with the 
+  underlying values that compose the genotype. In this case, this will be a list of ``Boolean``
+  values.
+- The ``count`` function receives a predicate function that receives an input (automatically called
+  ``it``) and returns a ``Boolean`` value, and then returns the number of elements in the list that
+  satisfy the predicate.
+  In this case, the predicate function simply checks if the input is ``true``.
+
+## Evolution engine
+
+Now, let's create a ``main`` function and define the engine.
+The ``Engine`` is responsible for the evolution process, and it is configured by the
+``engine`` function.
+The ``engine`` function receives a fitness function and a configuration block.
+  We can define a reference to the fitness function using the ``::`` operator, which is called the
+"function reference" operator.
+
+```kotlin
+fun main() {
+    val engine = engine(::count, /*...*/) {
+        // We will fill this block later      
+    }
 }
 ```
 
-The next thing we need is to define the genotype.
-The genotype is the representation of the individual in the population, i.e., a possible solution to
-the problem.
-The genotype is composed of chromosomes, and each chromosome is composed of genes.
-The genotype is defined by the ``genotype`` function, which receives a configuration block.
+Great!
+Next, we need to define the genotype.
+The genotype is a collection of information that encodes a possible solution to the problem.
+A genotype is composed of chromosomes, and each chromosome is composed of genes.
+To define a genotype, we use the ``genotype`` function, which receives a _configuration block_.
 
 ```kotlin
 val engine = engine(::count, genotype {
@@ -40,8 +66,7 @@ val engine = engine(::count, genotype {
 Here, we defined a new ``Genotype`` composed of boolean chromosomes, each with 20 genes, and a
 trues-to-false ratio of 15% (i.e., 15% of the genes are true, and 85% are false).
 
-The next thing we need to do is to define the population size, which is the number of individuals in
-the population.
+Now we need to define the population size, which is the number of individuals in the population.
 The population size is defined by the ``populationSize`` property.
 
 ```kotlin
@@ -51,6 +76,8 @@ val engine = engine(::count, genotype {
     populationSize = 500
 }
 ```
+
+Since the problem is relatively simple, we can use a small population size.
 
 Next, we can define the algorithm that will select the offspring and the survivors.
 Here we use a Tournament Selection, which is a selection algorithm that creates a "Tournament" of
@@ -71,7 +98,10 @@ val engine = engine(::count, genotype {
 ```
 
 The next step is to define the alterers, which are the strategies used to alter the population in
-each generation.
+each generation, this is a very important step in the evolution process since it is responsible for
+the genetic diversity of the population (otherwise the population is likely to converge to a local
+optimum instead of the actual solution of the problem).
+
 The alterers are defined by the ``alterers`` property.
 
 ```kotlin
@@ -82,9 +112,10 @@ val engine = engine(::count, genotype { /* ... */ }) {
 ```
 
 Here, we defined two alterers: a ``Mutator`` and a ``SinglePointCrossover``.
-The ``Mutator`` is a simple alterer that mutates the genes of the individuals in the population,
-and the ``SinglePointCrossover`` is an alterer that performs a single point crossover between the
-individuals in the population.
+The ``Mutator`` is a simple alterer that changes the value of a gene with a given probability to 
+another random value.
+The ``SinglePointCrossover`` is an alterer that receives two parents and returns two children by
+selecting a random point in the genotype and swapping the genes after that point.
 
 Lastly, we need to tell the engine under which conditions the evolution process should stop.
 This is done by the ``limits`` property.
@@ -99,6 +130,7 @@ val engine = engine(::count, genotype { /* ... */ }) {
 Here, we defined two limits: a ``TargetFitness`` limit, which stops the evolution process when
 the fitness of the population reaches a certain value, and a ``GenerationCount`` limit,
 which stops the evolution process after 100 generations.
+The evolution process will stop when any of the limits is reached.
 
 # Running the engine
 
@@ -125,23 +157,21 @@ engine.run()
 
 # Collecting the results
 
-_Keen_ provides a collector for the statistics of the evolution process, which can be used to
-get a summary of the results of the evolution.
+_Keen_ provides a variety of "collectors" for the statistics of the evolution process, which can be 
+used to get a summary of the results of the evolution.
 We can add a collector to the engine by using the ``statistics`` property.
 
 ```kotlin
 val engine = engine(::count, genotype { /* ... */ }) {
     /* ... */
-    statistics = listOf(StatisticCollector())
+    statistics = listOf(StatisticCollector(), StatisticPlotter())
 }
 ```
 
 And then we can get the statistics by simply calling:
 
 ```kotlin
-engine.statistics.forEach {
-    println(it)
-}
+engine.statistics.first()
 ```
 
 This will print a result similar to the following:
@@ -150,27 +180,46 @@ This will print a result similar to the following:
 ------------ Statistics Collector -------------
 -------------- Selection Times ----------------
 |--> Offspring Selection
-|   |--> Average: 4.260869565217392 ms
-|   |--> Max: 26 ms
-|   |--> Min: 1 ms
+|   |--> Average: 1.3636363636363635 ms
+|   |--> Max: 17 ms
+|   |--> Min: 0 ms
 |--> Survivor Selection
-|   |--> Average: 3.869565217391304 ms
-|   |--> Max: 24 ms
-|   |--> Min: 1 ms
+|   |--> Average: 1.0 ms
+|   |--> Max: 11 ms
+|   |--> Min: 0 ms
 --------------- Alteration Times --------------
-|--> Average: 4.6521739130434785 ms
-|--> Max: 41 ms
-|--> Min: 1 ms
+|--> Average: 4.863636363636363 ms
+|--> Max: 53 ms
+|--> Min: 0 ms
 -------------- Evolution Results --------------
-|--> Total time: 492 ms
-|--> Average generation time: 20.695652173913043 ms
-|--> Max generation time: 271 ms
-|--> Min generation time: 3 ms
-|--> Generation: 23
+|--> Total time: 1963 ms
+|--> Average generation time: 87.18181818181819 ms
+|--> Max generation time: 786 ms
+|--> Min generation time: 16 ms
+|--> Generation: 21
 |--> Steady generations: 0
 |--> Fittest: {  [ 1111|1111|1111|1111|1111 ]  -> 20.0 }
 |--> Best fitness: 20.0
 ```
+
+We also added a ``StatisticPlotter``, which will plot the evolution of the best fitness of the
+population in each generation.
+The plotter will open a browser window with the plot.
+
+![Evolution fitness](one_max_fitness.png)
+
+# Conclusion
+
+In this tutorial we learned how to use _Keen_ to solve the OneMax problem.
+We learned how to define the problem, the genotype, the population size, the selection algorithm,
+the alterers, and the limits.
+We also learned how to run the evolution process and how to collect the results.
+
+# Next steps
+
+In the next tutorial we will learn how to use _Keen_ to solve the Guessing Word problem.
+
+[Next: Guessing Word](Word-Guessing-Problem)
 
 ## Full code
 

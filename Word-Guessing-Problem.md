@@ -78,7 +78,7 @@ println("With fitness: ${evolvedPopulation.best?.fitness}")
 Which will print something like this:
 
 ```
-Solution found in 453 generations
+Solution found in 102 generations
 Solution:  [ Sopaipilla ] 
 With fitness: 10.0
 ```
