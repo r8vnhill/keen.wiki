@@ -55,7 +55,7 @@ will be a character from the target word.
 
 ```kotlin
 val engine = engine(::matches, genotype {
-    chromosomes = listOf(CharChromosome.Builder(10))
+    chromosome { chars { size = TARGET.length } }
 }) {
     /* ... */
 }
@@ -139,6 +139,10 @@ fun main() {
     (engine.statistics.last() as StatisticPlotter).displayFitness()
 }
 ```
+
+# What's next?
+
+[Prime Factorization Problem](Prime-Factorization-Problem.md)
 
 # References
 

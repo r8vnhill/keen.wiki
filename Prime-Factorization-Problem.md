@@ -42,7 +42,11 @@ that are prime numbers.
 We can do this as follows:
 
 ```kotlin
-IntChromosome.Factory(10, 1..200) { it in candidateFactors }
+ints { 
+    size = 10
+    range = 1 to 200
+    filter = { it in candidateFactors } 
+}
 ```
 
 where ``candidateFactors`` is a list of 1 and the prime numbers from 2 to 200.
@@ -51,13 +55,19 @@ The engine can then be created as follows:
 
 ```kotlin
 val engine = engine(::absDiff, genotype {
-    chromosomes = listOf(IntChromosome.Factory(10, 1..200) { it in candidateFactors })
+  chromosome {
+      ints {
+          size = 10
+          range = 1 to 200
+          filter = { it in candidateFactors }
+      }
+  }
 }) {
-    populationSize = 10000
-    alterers = listOf(SinglePointCrossover(0.3), Mutator(0.3))
+    populationSize = 5000
+    alterers = listOf(Mutator(0.3), SinglePointCrossover(0.3))
     optimizer = FitnessMinimizer()
-    limits = listOf(TargetFitness(0.0), GenerationCount(1000))
-    statistics = listOf(StatisticCollector())
+    limits = listOf(SteadyGenerations(10), GenerationCount(1000))
+    statistics = listOf(StatisticCollector(), StatisticPlotter())
 }
 ```
 
@@ -92,32 +102,68 @@ The output of the program is as follows:
 ------------ Statistics Collector -------------
 -------------- Selection Times ----------------
 |--> Offspring Selection
-|   |--> Average: 9.526315789473685 ms
-|   |--> Max: 79 ms
-|   |--> Min: 3 ms
+|   |--> Average: 1.6 ms
+|   |--> Max: 14 ms
+|   |--> Min: 0 ms
 |--> Survivor Selection
-|   |--> Average: 7.105263157894737 ms
-|   |--> Max: 62 ms
-|   |--> Min: 2 ms
+|   |--> Average: 1.4 ms
+|   |--> Max: 14 ms
+|   |--> Min: 0 ms
 --------------- Alteration Times --------------
-|--> Average: 283.63157894736844 ms
-|--> Max: 499 ms
-|--> Min: 196 ms
+|--> Average: 7.771428571428571 ms
+|--> Max: 55 ms
+|--> Min: 3 ms
 -------------- Evolution Results --------------
-|--> Total time: 24950 ms
-|--> Average generation time: 1312.7368421052631 ms
-|--> Max generation time: 5189 ms
-|--> Min generation time: 874 ms
-|--> Generation: 19
-|--> Steady generations: 0
-|--> Fittest: {  [ [1, 1, 1, 5, 1, 2, 2, 3, 1, 7] ]  -> 0.0 }
+|--> Total time: 4632 ms
+|--> Average generation time: 132.28571428571428 ms
+|--> Max generation time: 1383 ms
+|--> Min generation time: 74 ms
+|--> Generation: 34
+|--> Steady generations: 10
+|--> Fittest: {  [ [3, 1, 1, 2, 2, 7, 5, 1, 1, 1] ]  -> 0.0 }
 |--> Best fitness: 0.0
-420 = 5 * 2 * 2 * 3 * 7
+420 = 3 * 2 * 2 * 7 * 5
 ```
 
-As you can see, the engine found the prime factors of 420 in 19 generations.
+As you can see, the engine found the prime factors of 420 in 34 generations.
+This is a pretty good result, now let's see the evolution of fitness over time.
+
+![Mutator Evolution fitness](prime_factorization_fitness_1.png)
+
+Hold it! Why are the worst and average not decreasing?
+
+This is actually pretty common to see in genetic algorithms, and is one of the reasons why we 
+provide the ``StatisticPlotter`` class.
+
+The reason why the worst and average fitness are not decreasing is because the operators we are
+using are not suited for this problem.
+In particular, the ``Mutator`` causes each generation to be "unstable" since it is very easy to lose
+the optimum solution when changing an integer on a multiplication to another random one.
+Let's consider the following case, we are looking for the prime factors of 12 (which are 2, 2 
+and 3) and the best individual of the current generation is ``2 * 3 * 3`` which has a fitness of 6.
+Now, let's assume a very bad case where the ``Mutator`` changes the first 3 to 127, generating a new
+individual with a fitness of 750, this is a huge increase in fitness.
+
+This is why we need to use a different operator, and the ``SwapMutator`` is a good candidate.
+The ``Mutator`` takes a random gene on a chromosome and changes it to a random value, the 
+``SwapMutator`` on the other hand selects two random genes on a chromosome and swaps their 
+positions.
+This operator may not do much by itself, but it can be used in combination with other operators to
+improve the performance of the algorithm.
+
+```kotlin
+// Change this
+alterers = listOf(Mutator(0.3), SinglePointCrossover(0.3))
+// To this
+alterers = listOf(SwapMutator(0.3), SinglePointCrossover(0.3))
+```
+
+Let's see how the evolution of fitness looks like when using the ``SwapMutator``:
+
+![SwapMutator Evolution fitness](prime_factorization_fitness_2.png)
 
 **[Full code](https://github.com/r8vnhill/keen/blob/master/src/main/kotlin/cl/ravenhill/keen/examples/PrimeFactorization.kt)**
+
 # References
 
 - Bergel, Alexandre. Agile Artificial Intelligence in Pharo: Implementing Neural Networks, Genetic 
