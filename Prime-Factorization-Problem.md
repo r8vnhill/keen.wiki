@@ -164,6 +164,10 @@ Let's see how the evolution of fitness looks like when using the ``SwapMutator``
 
 **[Full code](https://github.com/r8vnhill/keen/blob/master/src/main/kotlin/cl/ravenhill/keen/examples/PrimeFactorization.kt)**
 
+# What's next?
+
+[Single Variable Function Optimization](Single-Variable-Function-Optimization.md)
+
 # References
 
 - Bergel, Alexandre. Agile Artificial Intelligence in Pharo: Implementing Neural Networks, Genetic 
