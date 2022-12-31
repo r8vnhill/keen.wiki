@@ -3,6 +3,8 @@ schedule in a set of rooms.
 The goal is to find the best schedule for the meetings, where the best schedule is the one that uses
 the minimum amount of rooms to hold all the meetings without overlapping.
 
+In this example, we will **extend** _Keen_ to model the _Meeting Room Scheduling Problem_.
+
 # Setup
 
 The first step is to define the meetings that we want to schedule.
