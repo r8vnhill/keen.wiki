@@ -36,13 +36,13 @@ You'll notice that the engine setup is very similar to the one in the [previous]
 
 ```kotlin
 val engine = engine(::fitness, genotype {
-    chromosomes = listOf(DoubleChromosome.Builder(2, -R..R))
+    chromosome { doubles { size = N; range = -R to R } }
 }) {
-    populationSize = 1000
+    populationSize = 500
     optimizer = FitnessMinimizer()
-    alterers = listOf(Mutator(0.1), MeanCrossover(0.6))
+    alterers = listOf(Mutator(0.03), MeanCrossover(0.15))
     limits = listOf(SteadyGenerations(20))
-    statistics = listOf(StatisticCollector())
+    statistics = listOf(StatisticCollector(), StatisticPlotter())
 }
 ```
 
@@ -54,26 +54,28 @@ Lastly, we can run the engine as usual to get a result similar to:
 ------------ Statistics Collector -------------
 -------------- Selection Times ----------------
 |--> Offspring Selection
-|   |--> Average: 0.847457627118644 ms
-|   |--> Max: 21 ms
+|   |--> Average: 0.5806451612903226 ms
+|   |--> Max: 9 ms
 |   |--> Min: 0 ms
 |--> Survivor Selection
-|   |--> Average: 0.9322033898305084 ms
-|   |--> Max: 26 ms
+|   |--> Average: 0.5483870967741935 ms
+|   |--> Max: 8 ms
 |   |--> Min: 0 ms
 --------------- Alteration Times --------------
-|--> Average: 2.305084745762712 ms
-|--> Max: 26 ms
+|--> Average: 1.1935483870967742 ms
+|--> Max: 18 ms
 |--> Min: 0 ms
 -------------- Evolution Results --------------
-|--> Total time: 940 ms
-|--> Average generation time: 15.677966101694915 ms
-|--> Max generation time: 247 ms
-|--> Min generation time: 3 ms
-|--> Generation: 59
+|--> Total time: 158 ms
+|--> Average generation time: 4.967741935483871 ms
+|--> Max generation time: 96 ms
+|--> Min generation time: 1 ms
+|--> Generation: 30
 |--> Steady generations: 20
-|--> Fittest: {  [ [-1.3846317663753684E-9, -3.728450558948685E-10] ]  -> 0.0 }
-|--> Best fitness: 0.0
+|--> Fittest: {  [ [-0.001840683693907108, 5.6945381003536966E-5] ]  -> 6.728113857619178E-4 }
+|--> Best fitness: 6.728113857619178E-4
 ```
+
+![Evolution fitness](rastrigin_function_fitness.png)
 
 [Full code](https://github.com/r8vnhill/keen/blob/master/src/main/kotlin/cl/ravenhill/keen/examples/optimization/RastriginFunction.kt)
